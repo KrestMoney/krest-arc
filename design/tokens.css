@@ -1,0 +1,89 @@
+:root {
+  /* Titanium Orange — Light Mode (100% Solid Flat Colors) */
+  --krest-canvas: #F1F3F5;
+  --krest-card: #FFFFFF;
+  --krest-secondary: #E4E7EC;
+  --krest-border: #CFD5DF;
+  --krest-ink: #111317;
+  --krest-muted: #525A66;
+  --krest-accent: #E85A19;
+  --krest-accent-hover: #CF4C10;
+  --krest-accent-fg: #FFFFFF;
+
+  /* Semantic Status (Isolated from Brand Accent) */
+  --krest-settled: #0F766E;
+  --krest-caution: #B45309;
+  --krest-blocked: #C81E1E;
+
+  /* Apple / Google Typography */
+  --krest-font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", system-ui, sans-serif;
+  --krest-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
+  --krest-font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+
+  /* Responsive Fluid Type Scale */
+  --krest-text-display: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+  --krest-text-h1: clamp(1.625rem, 1.25rem + 1.5vw, 2.375rem);
+  --krest-text-h2: clamp(1.25rem, 1.05rem + 0.8vw, 1.75rem);
+  --krest-text-h3: clamp(1.0625rem, 0.98rem + 0.35vw, 1.25rem);
+  --krest-text-body: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+  --krest-text-label: 0.8125rem;
+  --krest-text-caption: 0.75rem;
+  --krest-text-numeric: clamp(1.125rem, 1rem + 0.5vw, 1.5rem);
+
+  /* Radii & Spacing */
+  --krest-radius-sm: 8px;
+  --krest-radius-md: 12px;
+  --krest-radius-lg: 16px;
+  --krest-radius-xl: 20px;
+  --krest-radius-pill: 9999px;
+}
+
+[data-theme="dark"] {
+  --krest-canvas: #111317;
+  --krest-card: #181B21;
+  --krest-secondary: #22262F;
+  --krest-border: #2E3440;
+  --krest-ink: #F1F3F5;
+  --krest-muted: #9BA3B0;
+  --krest-accent: #E85A19;
+  --krest-accent-hover: #F06A2B;
+  --krest-accent-fg: #FFFFFF;
+
+  --krest-settled: #10B981;
+  --krest-caution: #D97706;
+  --krest-blocked: #EF4444;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--krest-canvas);
+  color: var(--krest-ink);
+  font-family: var(--krest-font-sans);
+  font-size: var(--krest-text-body);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+.krest-display {
+  font-family: var(--krest-font-display);
+  letter-spacing: -0.03em;
+}
+
+.krest-numeric {
+  font-family: var(--krest-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

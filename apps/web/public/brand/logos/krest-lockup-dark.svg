@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 158 64" fill="none" role="img" aria-label="Krest Logo Lockup Dark">
+  <path d="M 4 24.5 L 16 12.5 V 24.5 L 4 36.5 Z" fill="#E85A19" />
+  <path d="M 33 11.5 H 45 L 16 40.5 V 52.5 L 4 40.5 Z" fill="#F1F3F5" />
+  <path d="M 20.5 40 L 26.5 34 L 45 52.5 H 33 Z" fill="#E85A19" />
+  <text x="54" y="45.5" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', system-ui, sans-serif" font-size="38" font-weight="600" letter-spacing="-1.2" fill="#F1F3F5">Krest</text>
+</svg>

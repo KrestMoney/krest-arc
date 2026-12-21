@@ -1,0 +1,11 @@
+node_modules
+.next
+.env
+.env.local
+.env.*.local
+contracts/.env
+dist
+out
+cache
+broadcast
+deployments/*.local.json

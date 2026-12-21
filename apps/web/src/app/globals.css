@@ -1,0 +1,113 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Titanium Orange — Apple / Google Surface System (Light, Flat Solid Tokens) */
+  --krest-canvas: #F5F5F7;
+  --krest-card: #FFFFFF;
+  --krest-secondary: #ECEEF2;
+  --krest-border: #E2E5EC;
+  --krest-ink: #1D1D1F;
+  --krest-muted: #6E6E73;
+  --krest-accent: #E85A19;
+  --krest-accent-hover: #CF4C10;
+  --krest-accent-fg: #FFFFFF;
+
+  /* Semantic Status */
+  --krest-settled: #0F766E;
+  --krest-caution: #B45309;
+  --krest-blocked: #C81E1E;
+
+  /* Elevation */
+  --krest-shadow-sm: 0 1px 2px rgba(17, 19, 23, 0.04), 0 1px 3px rgba(17, 19, 23, 0.03);
+  --krest-shadow-md: 0 8px 24px rgba(17, 19, 23, 0.06), 0 2px 6px rgba(17, 19, 23, 0.03);
+
+  /* Apple / Google Typography */
+  --krest-font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Google Sans", "Inter", "Segoe UI", system-ui, sans-serif;
+  --krest-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
+  --krest-font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+
+  /* Fluid Type Scale */
+  --krest-text-display: clamp(2.25rem, 1.5rem + 2.8vw, 3.85rem);
+  --krest-text-h1: clamp(1.65rem, 1.25rem + 1.4vw, 2.35rem);
+  --krest-text-h2: clamp(1.25rem, 1.05rem + 0.65vw, 1.6rem);
+  --krest-text-h3: clamp(1rem, 0.95rem + 0.25vw, 1.15rem);
+  --krest-text-body: clamp(0.9375rem, 0.91rem + 0.12vw, 1rem);
+}
+
+[data-theme="dark"] {
+  --krest-canvas: #0D0E12;
+  --krest-card: #16181F;
+  --krest-secondary: #1F222C;
+  --krest-border: #2A2E3B;
+  --krest-ink: #F5F5F7;
+  --krest-muted: #9A9FA8;
+  --krest-accent: #E85A19;
+  --krest-accent-hover: #F06A2B;
+  --krest-accent-fg: #FFFFFF;
+
+  --krest-settled: #10B981;
+  --krest-caution: #D97706;
+  --krest-blocked: #EF4444;
+
+  --krest-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --krest-shadow-md: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--krest-canvas);
+  color: var(--krest-ink);
+  font-family: var(--krest-font-sans);
+  font-size: var(--krest-text-body);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+.krest-display {
+  font-family: var(--krest-font-display);
+  letter-spacing: -0.035em;
+}
+
+.krest-numeric {
+  font-family: var(--krest-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.krest-surface {
+  background-color: var(--krest-card);
+  border: 1px solid var(--krest-border);
+  box-shadow: var(--krest-shadow-sm);
+}
+
+.krest-surface-elevated {
+  background-color: var(--krest-card);
+  border: 1px solid var(--krest-border);
+  box-shadow: var(--krest-shadow-md);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body.krest-custom-cursor-active,
+  body.krest-custom-cursor-active * {
+    cursor: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
