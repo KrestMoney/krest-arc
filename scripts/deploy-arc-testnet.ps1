@@ -1,4 +1,4 @@
-$ErrorActionPreference = "Stop"
+﻿$ErrorActionPreference = "Stop"
 
 $Root = Split-Path -Parent $PSScriptRoot
 $ContractsDir = Join-Path $Root "contracts"
@@ -72,11 +72,15 @@ $DemoAgentAddr = (& $Cast wallet address --private-key $DemoAgentKey).Trim()
 Write-Host "Demo Agent address: $DemoAgentAddr"
 Write-Host "Deploying Krest protocol contracts (with live Morpho V2 + CCTP V2 Receiver) to Arc Testnet ($RpcUrl)..."
 
-& $Forge script script/DeployArc.s.sol:DeployArc `
-    --root $ContractsDir `
-    --rpc-url $RpcUrl `
-    --broadcast `
-    -vv
+Push-Location $ContractsDir
+try {
+    & $Forge script script/DeployArc.s.sol:DeployArc `
+        --rpc-url $RpcUrl `
+        --broadcast `
+        -vv
+} finally {
+    Pop-Location
+}
 
 if ($LASTEXITCODE -ne 0) {
     throw "Forge deployment script failed with exit code $LASTEXITCODE"
@@ -100,6 +104,16 @@ if (-not $OracleGuardAddr -or -not $AgentVaultAddr -or -not $CctpReceiverAddr) {
 # Fund Demo Agent with 0.5 USDC native gas so it can execute live x402 transactions on /demo
 Write-Host "Funding Demo Agent ($DemoAgentAddr) with 0.5 USDC gas on Arc Testnet..."
 & $Cast send $DemoAgentAddr --value 500000000000000000 --private-key $DeployerKey --rpc-url $RpcUrl | Out-Null
+
+# Seed Demo Treasury directly on the live Arc node (executes real native-USDC precompile + Morpho V2 deposit)
+Write-Host "Approving AgentVault for 14 USDC on Arc Testnet..."
+& $Cast send $UsdcAddr "approve(address,uint256)" $AgentVaultAddr 14000000 --private-key $DeployerKey --rpc-url $RpcUrl | Out-Null
+
+Write-Host "Depositing 10 USDC as Locked Principal (auto-deploying into Circle Earn · Morpho Vault V2)..."
+& $Cast send $AgentVaultAddr "deposit(address,uint256,bool)" $UsdcAddr 10000000 true --private-key $DeployerKey --rpc-url $RpcUrl
+
+Write-Host "Depositing 4 USDC into Spendable Yield Pool (ready for 1-Click Demo x402 bench)..."
+& $Cast send $AgentVaultAddr "deposit(address,uint256,bool)" $UsdcAddr 4000000 false --private-key $DeployerKey --rpc-url $RpcUrl
 
 $EnvContent = @"
 # Circle Arc Network Configuration (testnet | mainnet | local)

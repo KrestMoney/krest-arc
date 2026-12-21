@@ -133,15 +133,6 @@ contract DeployArc {
                 true,
                 5_000_000 // $5.00 USD cap
             );
-
-            uint256 usdcBal = IERC20(usdcAddr).balanceOf(deployer);
-            if (usdcBal >= 15_000_000) {
-                IERC20(usdcAddr).approve(address(vault), 14_000_000);
-                // 10 USDC locked principal -> auto-deployed into live Circle Morpho Vault V2!
-                vault.deposit(usdcAddr, 10_000_000, true);
-                // 4 USDC spendable yield -> ready for instant 1-Click Demo bench tests
-                vault.deposit(usdcAddr, 4_000_000, false);
-            }
         }
 
         vm.stopBroadcast();
