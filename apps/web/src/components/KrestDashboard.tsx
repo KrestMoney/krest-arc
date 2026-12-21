@@ -324,6 +324,7 @@ export function KrestDashboard() {
   const runBenchScenario = async (
     scenario:
       | "allowed_x402"
+      | "allowed_sbtc_to_usdc"
       | "attack_overspend"
       | "attack_rogue_merchant"
       | "attack_oracle_fail"
@@ -589,7 +590,7 @@ export function KrestDashboard() {
               <h2 className="text-base font-semibold krest-display text-ink">
                 Live Arc Scenarios ({activeCurrency})
               </h2>
-              <span className="text-[11px] font-mono text-muted">4 Tests</span>
+              <span className="text-[11px] font-mono text-muted">5 Tests</span>
             </div>
 
             <button
@@ -615,11 +616,29 @@ export function KrestDashboard() {
             <button
               type="button"
               disabled={Boolean(benchBusy)}
+              onClick={() => runBenchScenario("allowed_sbtc_to_usdc")}
+              className="w-full text-left rounded-2xl p-4 bg-ink text-canvas hover:opacity-95 transition-opacity disabled:opacity-50 space-y-1"
+            >
+              <div className="flex items-center justify-between text-sm font-semibold">
+                <span>02 · API Priced in sBTC (0.00001) → Auto-Pay USDC</span>
+                <span className="text-xs text-accent">
+                  {benchBusy === "allowed_sbtc_to_usdc" ? "Settling…" : "Run →"}
+                </span>
+              </div>
+              <p className="text-xs opacity-80">
+                Quotes 0.00001 sBTC via 2/2 BTC/USD OracleGuard &amp; settles live
+                from USDC spendable yield.
+              </p>
+            </button>
+
+            <button
+              type="button"
+              disabled={Boolean(benchBusy)}
               onClick={() => runBenchScenario("attack_overspend")}
               className="w-full text-left rounded-2xl p-4 bg-canvas border border-border hover:border-blocked transition-colors disabled:opacity-50 space-y-1"
             >
               <div className="flex items-center justify-between text-sm font-semibold text-ink">
-                <span>02 · Overspend Attack (2.50 {activeCurrency})</span>
+                <span>03 · Overspend Attack (2.50 {activeCurrency})</span>
                 <span className="text-[11px] font-mono text-blocked">
                   {benchBusy === "attack_overspend" ? "Testing…" : "Expect #10"}
                 </span>
@@ -636,7 +655,7 @@ export function KrestDashboard() {
               className="w-full text-left rounded-2xl p-4 bg-canvas border border-border hover:border-blocked transition-colors disabled:opacity-50 space-y-1"
             >
               <div className="flex items-center justify-between text-sm font-semibold text-ink">
-                <span>03 · Rogue Merchant Hijack</span>
+                <span>04 · Rogue Merchant Hijack</span>
                 <span className="text-[11px] font-mono text-blocked">
                   {benchBusy === "attack_rogue_merchant"
                     ? "Testing…"
@@ -655,7 +674,7 @@ export function KrestDashboard() {
               className="w-full text-left rounded-2xl p-4 bg-canvas border border-border hover:border-blocked transition-colors disabled:opacity-50 space-y-1"
             >
               <div className="flex items-center justify-between text-sm font-semibold text-ink">
-                <span>04 · Oracle Quorum Failure (XAU)</span>
+                <span>05 · Oracle Quorum Failure (XAU)</span>
                 <span className="text-[11px] font-mono text-blocked">
                   {benchBusy === "attack_oracle_fail"
                     ? "Testing…"

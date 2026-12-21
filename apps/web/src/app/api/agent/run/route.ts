@@ -12,6 +12,7 @@ export const dynamic = "force-dynamic";
 
 type Scenario =
   | "allowed_x402"
+  | "allowed_sbtc_to_usdc"
   | "attack_overspend"
   | "attack_rogue_merchant"
   | "attack_oracle_fail";
@@ -34,7 +35,7 @@ export async function POST(req: NextRequest) {
     const tokenAddress = currency === "USDC" ? config.usdcAddress : config.eurcAddress;
 
     // Auto-refresh 2-provider feeds if older than 12h so live Arc demo never hits staleness
-    if (scenario === "allowed_x402") {
+    if (scenario === "allowed_x402" || scenario === "allowed_sbtc_to_usdc") {
       try {
         const gp = await client.getGuardedPrice(currency);
         const nowUnix = Math.floor(Date.now() / 1000);
@@ -46,16 +47,19 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    if (scenario === "allowed_x402") {
+    if (scenario === "allowed_x402" || scenario === "allowed_sbtc_to_usdc") {
       const origin = new URL(req.url).origin;
-      const targetUrl = `${origin}/api/paid/market-brief?currency=${currency}`;
+      const targetUrl =
+        scenario === "allowed_sbtc_to_usdc"
+          ? `${origin}/api/paid/market-brief?pricedIn=SBTC&currency=USDC`
+          : `${origin}/api/paid/market-brief?currency=${currency}`;
       const result = await agentFetch(targetUrl, {
         client,
         agentPrivateKey,
       });
       return NextResponse.json({
         scenario,
-        currency,
+        currency: scenario === "allowed_sbtc_to_usdc" ? "USDC" : currency,
         allowed: result.finalStatus === 200,
         blockedOnChain: false,
         result,

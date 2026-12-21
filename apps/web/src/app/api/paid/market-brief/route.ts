@@ -16,12 +16,43 @@ export async function GET(req: NextRequest) {
   try {
     const { config, client } = getServerKrestContext();
     const currencyParam = (req.nextUrl.searchParams.get("currency") ?? "USDC").toUpperCase();
+    const pricedInParam = (req.nextUrl.searchParams.get("pricedIn") ?? "").toUpperCase();
     const isUsdc = currencyParam !== "EURC";
+    const isSbtcPriced = pricedInParam === "SBTC" || pricedInParam === "BTC";
 
     const assetSymbol = isUsdc ? "USDC" : "EURC";
     const tokenAddress = isUsdc ? config.usdcAddress : config.eurcAddress;
-    const priceUnits = isUsdc ? 250_000n : 200_000n; // 0.25 USDC or 0.20 EURC (6 decimals)
-    const paymentRef = `${isUsdc ? "usdc" : "eurc"}_${Date.now().toString(36).slice(-4)}`;
+
+    let priceUnits = isUsdc ? 250_000n : 200_000n; // default: 0.25 USDC or 0.20 EURC
+    let pricingMeta: {
+      pricedIn: string;
+      pricedAmount: string;
+      fxRateUsd: string;
+      settlementCurrency: string;
+      quotedSettlementAmount: string;
+    } | null = null;
+
+    if (isSbtcPriced) {
+      // API is priced at 0.00001 sBTC (1,000 sats) -> dynamically converted on-chain via 2-provider OracleGuard BTC/USD & USDC/USD!
+      const [btcGuarded, settleGuarded] = await Promise.all([
+        client.getGuardedPrice("BTC"),
+        client.getGuardedPrice(assetSymbol),
+      ]);
+      // 0.00001 BTC = 10^-5 BTC; token has 6 decimals (10^6) -> factor = 10^1 = 10
+      const btcPrice8Dec = BigInt(btcGuarded.price);
+      const settlePrice8Dec = BigInt(settleGuarded.price);
+      priceUnits = (btcPrice8Dec * 10n) / settlePrice8Dec;
+      if (priceUnits <= 0n) priceUnits = 250_000n;
+      pricingMeta = {
+        pricedIn: "sBTC",
+        pricedAmount: "0.00001 sBTC",
+        fxRateUsd: `$${format8DecPriceToUsd(btcGuarded.price)} / BTC (2/2 OracleGuard)`,
+        settlementCurrency: assetSymbol,
+        quotedSettlementAmount: `${formatTokenUnits(priceUnits, 6)} ${assetSymbol}`,
+      };
+    }
+
+    const paymentRef = `${isSbtcPriced ? "sbtc" : isUsdc ? "usdc" : "eurc"}_${Date.now().toString(36).slice(-4)}`;
 
     const challenge: X402Challenge = {
       protocol: "x402/arc-evm",
@@ -35,7 +66,9 @@ export async function GET(req: NextRequest) {
       amountUnits: priceUnits.toString(),
       oracleAssetSymbol: assetSymbol,
       paymentRef,
-      resource: `/api/paid/market-brief?currency=${assetSymbol}`,
+      resource: isSbtcPriced
+        ? `/api/paid/market-brief?pricedIn=SBTC&currency=${assetSymbol}`
+        : `/api/paid/market-brief?currency=${assetSymbol}`,
       expiresAtUnix: Math.floor(Date.now() / 1000) + 300,
     };
 
@@ -49,7 +82,10 @@ export async function GET(req: NextRequest) {
         {
           error: "Payment Required",
           protocol: challenge.protocol,
-          message: `Settle ${formatTokenUnits(priceUnits, 6)} ${assetSymbol} via Krest AgentVault on Arc (2-provider OracleGuard consensus) and resubmit with X-Payment header.`,
+          message: pricingMeta
+            ? `API priced at ${pricingMeta.pricedAmount} (${pricingMeta.fxRateUsd}). Settle ${pricingMeta.quotedSettlementAmount} via Krest AgentVault on Arc and resubmit with X-Payment header.`
+            : `Settle ${formatTokenUnits(priceUnits, 6)} ${assetSymbol} via Krest AgentVault on Arc (2-provider OracleGuard consensus) and resubmit with X-Payment header.`,
+          pricing: pricingMeta,
           challenge,
         },
         {
@@ -88,6 +124,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       unlocked: true,
       resource: challenge.resource,
+      pricing: pricingMeta,
       settledBy: {
         txHash: proof.txHash,
         explorerUrl: getArcScanTxUrl(config.explorerUrl, proof.txHash),

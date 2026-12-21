@@ -162,6 +162,10 @@ function short(addr: string): string {
 }
 
 function errorText(err: unknown): string {
+  const raw = err instanceof Error ? err.message : String(err);
+  if (raw.includes("rpc.testnet.arc.network") || raw.includes("Failed to fetch")) {
+    return "Your wallet's Arc Testnet RPC is pointing to the old rpc.testnet.arc.network endpoint. In Rabby/MetaMask, edit Arc Testnet (Chain ID 5042002) and set the RPC URL to https://rpc.testnet.arc.io — then retry.";
+  }
   if (err instanceof KrestContractError) return err.parsed.message;
   return parseArcContractError(err, "vault").message;
 }
