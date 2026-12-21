@@ -823,15 +823,6 @@ export function TreasuryApp() {
           <div className="space-y-12">
             {/* Editorial Centered Hero */}
             <section className="pt-6 sm:pt-12 pb-2 text-center max-w-4xl mx-auto space-y-6">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full krest-surface text-xs font-medium text-muted">
-                <span className="w-2 h-2 rounded-full bg-accent" />
-                <span>Circle Arc L1</span>
-                <span className="text-border">·</span>
-                <span>Native USDC Gas</span>
-                <span className="text-border">·</span>
-                <span>Sub-Second Finality</span>
-              </div>
-
               <h1
                 className="font-semibold krest-display leading-[1.03] text-ink"
                 style={{ fontSize: "var(--krest-text-display)" }}
