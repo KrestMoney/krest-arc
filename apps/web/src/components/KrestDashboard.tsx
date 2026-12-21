@@ -184,6 +184,7 @@ export function KrestDashboard() {
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const [actionBusy, setActionBusy] = useState<string | null>(null);
+  const [oracleSyncing, setOracleSyncing] = useState(false);
   const [actionNotice, setActionNotice] = useState<{
     kind: "settled" | "blocked";
     text: string;
@@ -295,6 +296,28 @@ export function KrestDashboard() {
       });
     } finally {
       setActionBusy(null);
+    }
+  };
+
+  const syncOracles = async () => {
+    setOracleSyncing(true);
+    setActionNotice(null);
+    try {
+      const res = await fetch("/api/oracle/sync", { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Oracle sync failed.");
+      setActionNotice({
+        kind: "settled",
+        text: `Synced ${data.updates?.length ?? 6} on-chain AggregatorV3 feeds from Coinbase + Kraken/CoinGecko.`,
+      });
+      await fetchState();
+    } catch (err) {
+      setActionNotice({
+        kind: "blocked",
+        text: err instanceof Error ? err.message : String(err),
+      });
+    } finally {
+      setOracleSyncing(false);
     }
   };
 
@@ -966,9 +989,24 @@ export function KrestDashboard() {
           <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             {/* Oracle Cards */}
             <div className="lg:col-span-4 space-y-3">
-              <h2 className="text-lg font-semibold krest-display text-ink">
-                OracleGuard Consensus
-              </h2>
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-lg font-semibold krest-display text-ink">
+                    OracleGuard Consensus
+                  </h2>
+                  <p className="text-[11px] text-muted">
+                    Coinbase + Kraken/CoinGecko (AggregatorV3)
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={oracleSyncing}
+                  onClick={syncOracles}
+                  className="px-3 py-1.5 rounded-full bg-secondary text-[11px] font-semibold text-ink hover:bg-border disabled:opacity-50"
+                >
+                  {oracleSyncing ? "Syncing…" : "Sync Live ↻"}
+                </button>
+              </div>
               {(state?.oracle.assets ?? []).map((asset) => (
                 <div
                   key={asset.symbol}

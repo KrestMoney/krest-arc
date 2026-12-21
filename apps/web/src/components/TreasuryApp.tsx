@@ -2185,10 +2185,11 @@ export function TreasuryApp() {
                         2-Provider On-Chain Oracle Consensus
                       </h2>
                       <p className="text-xs text-muted">
-                        AggregatorV3 feeds medianized on-chain to 8 canonical
-                        decimals (min {state?.oracle.config.min_sources ?? 2}{" "}
-                        sources, max spread{" "}
-                        {state?.oracle.config.max_deviation_bps ?? 250} bps).
+                        Coinbase + Kraken/CoinGecko AggregatorV3 feeds medianized
+                        on-chain to 8 canonical decimals (min{" "}
+                        {state?.oracle.config.min_sources ?? 2} sources, max
+                        spread {state?.oracle.config.max_deviation_bps ?? 250}{" "}
+                        bps).
                       </p>
                     </div>
                     <span className="text-xs font-mono text-muted">

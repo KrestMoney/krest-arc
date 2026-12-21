@@ -6,6 +6,7 @@ import {
   parseArcContractError,
 } from "krest-agent-pay";
 import { getDemoAgentPrivateKey, getServerKrestContext } from "@/lib/server-krest";
+import { syncLiveOraclesOnArc } from "@/lib/oracle-sync";
 
 export const dynamic = "force-dynamic";
 
@@ -31,6 +32,19 @@ export async function POST(req: NextRequest) {
     const { config, client } = getServerKrestContext();
     const agentPrivateKey = getDemoAgentPrivateKey();
     const tokenAddress = currency === "USDC" ? config.usdcAddress : config.eurcAddress;
+
+    // Auto-refresh 2-provider feeds if older than 12h so live Arc demo never hits staleness
+    if (scenario === "allowed_x402") {
+      try {
+        const gp = await client.getGuardedPrice(currency);
+        const nowUnix = Math.floor(Date.now() / 1000);
+        if (nowUnix - gp.timestamp > 43_200) {
+          await syncLiveOraclesOnArc();
+        }
+      } catch {
+        await syncLiveOraclesOnArc().catch(() => {});
+      }
+    }
 
     if (scenario === "allowed_x402") {
       const origin = new URL(req.url).origin;
